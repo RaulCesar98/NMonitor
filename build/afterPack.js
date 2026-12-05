@@ -5,6 +5,7 @@ exports.default = async function (ctx) {
   const exe = path.join(ctx.appOutDir, 'NMonitor.exe');
   await rcedit(exe, {
     icon: path.join(__dirname, 'icon.ico'),
+    'requested-execution-level': 'requireAdministrator',
     'version-string': { ProductName: 'NMonitor', FileDescription: 'NMonitor', InternalName: 'NMonitor', OriginalFilename: 'NMonitor.exe' }
   });
 };

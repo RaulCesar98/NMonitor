@@ -22,7 +22,7 @@
     ${NSD_Check} $ExChkSpd
     ${NSD_CreateLabel} 12u 64u 94% 24u "Teste de velocidade por servidor, na aba Rede (~1 MB). Ao marcar, você aceita a licença da Ookla."
     Pop $0
-    ${NSD_CreateLabel} 0 98u 100% 36u "O FPS real (PresentMon) já está incluído no instalador.$\r$\n$\r$\nIMPORTANTE: abra o NMonitor como Administrador (atalho 'NMonitor (Administrador)' no Menu Iniciar) para a melhor coleta de dados."
+    ${NSD_CreateLabel} 0 98u 100% 36u "O FPS real (PresentMon) já está incluído no instalador.$\r$\n$\r$\nO NMonitor abre sempre como Administrador (o Windows pede uma confirmação) para coletar todos os dados. Você não precisa digitar nenhum comando."
     Pop $0
     nsDialogs::Show
   FunctionEnd
@@ -37,9 +37,8 @@
 
 ; ---- Instalação: atalho de administrador e downloads escolhidos ----
 !macro customInstall
-  CreateShortCut "$SMPROGRAMS\NMonitor (Administrador).lnk" "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
-  nsExec::Exec `powershell -NoProfile -ExecutionPolicy Bypass -Command "$$p='$SMPROGRAMS\NMonitor (Administrador).lnk'; $$b=[IO.File]::ReadAllBytes($$p); $$b[0x15]=$$b[0x15] -bor 0x20; [IO.File]::WriteAllBytes($$p,$$b)"`
-  Pop $0
+  ; O instalador roda como administrador: lê %APPDATA% do usuário a partir do ambiente
+  ReadEnvStr $R2 APPDATA
 
   ; Instalação silenciosa: /EXTRAS=1 baixa os dois componentes
   ${If} ${Silent}
@@ -51,14 +50,14 @@
     ${EndIf}
   ${EndIf}
 
-  CreateDirectory "$APPDATA\NMonitor"
-  FileOpen $9 "$APPDATA\NMonitor\install-extras.log" w
+  CreateDirectory "$R2\NMonitor"
+  FileOpen $9 "$R2\NMonitor\install-extras.log" w
   FileWrite $9 "lhm=[$ExLhm] speedtest=[$ExSpd] instdir=$INSTDIR$\r$\n"
   FileClose $9
 
   ${If} $ExLhm == 1
     DetailPrint "Baixando LibreHardwareMonitor..."
-    nsExec::ExecToLog `powershell -NoProfile -ExecutionPolicy Bypass -File "$INSTDIR\resources\extras.ps1" -Id lhm -Dest "$APPDATA\NMonitor\tools"`
+    nsExec::ExecToLog `powershell -NoProfile -ExecutionPolicy Bypass -File "$INSTDIR\resources\extras.ps1" -Id lhm -Dest "$R2\NMonitor\tools"`
     Pop $0
     ${If} $0 != 0
       DetailPrint "Não foi possível baixar o LibreHardwareMonitor. Baixe depois em Configurações do programa."
@@ -66,7 +65,7 @@
   ${EndIf}
   ${If} $ExSpd == 1
     DetailPrint "Baixando Speedtest CLI..."
-    nsExec::ExecToLog `powershell -NoProfile -ExecutionPolicy Bypass -File "$INSTDIR\resources\extras.ps1" -Id speedtest -Dest "$APPDATA\NMonitor\tools"`
+    nsExec::ExecToLog `powershell -NoProfile -ExecutionPolicy Bypass -File "$INSTDIR\resources\extras.ps1" -Id speedtest -Dest "$R2\NMonitor\tools"`
     Pop $0
     ${If} $0 != 0
       DetailPrint "Não foi possível baixar o Speedtest CLI. Baixe depois em Configurações do programa."

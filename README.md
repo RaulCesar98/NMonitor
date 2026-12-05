@@ -18,17 +18,15 @@ Baixe o instalador `NMonitor-Setup-x.y.z.exe` na página de [Releases](../../rel
 - **Energia:** estimativa de consumo (W), kWh e custo em R$ por dia e mês. O hardware é detectado automaticamente; só a tarifa (R$/kWh) é editável.
 - **Temas** claro, escuro e do sistema, e minimização para a bandeja.
 
-## Iniciar como administrador (recomendado)
+## Administrador
 
-Alguns dados só são coletados com permissão de administrador:
+O instalador e o NMonitor pedem permissão de administrador ao Windows (uma confirmação na tela, sem digitar comandos). Isso é necessário para coletar:
 
 | Recurso | Precisa de administrador |
 |---|---|
 | Download/upload por programa (aba Rede) | Sim |
 | FPS real no overlay (PresentMon) | Sim |
 | Temperatura e consumo reais de CPU/GPU | Sim |
-
-Use o atalho **NMonitor (Administrador)** criado no Menu Iniciar, ou o botão **Reiniciar como administrador** na aba Rede. Sem administrador o app abre normalmente, mas esses itens ficam vazios ou estimados.
 
 ## Componentes extras (download opcional)
 

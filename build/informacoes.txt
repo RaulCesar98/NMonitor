@@ -1,23 +1,19 @@
 ﻿INFORMAÇÕES IMPORTANTES — leia antes de instalar
 
-1) INICIE COMO ADMINISTRADOR PARA COLETAR MAIS DADOS
-Alguns recursos só funcionam quando o NMonitor roda como Administrador:
-  • Velocidade de rede por programa (usa o rastreamento ETW do Windows)
+1) O NMONITOR ABRE COMO ADMINISTRADOR
+O instalador e o programa pedem permissão de administrador ao Windows (uma confirmação na tela). Isso permite coletar todos os dados:
+  • Velocidade de rede por programa
   • FPS real no overlay (PresentMon)
   • Temperatura e consumo reais de CPU/GPU (LibreHardwareMonitor)
-Sem administrador o programa abre normalmente, mas esses itens ficam vazios ou estimados.
-Para abrir como administrador use o atalho "NMonitor (Administrador)" no Menu Iniciar,
-ou clique com o botão direito no NMonitor > "Executar como administrador".
+Você não precisa digitar nenhum comando: é só instalar e abrir o NMonitor.
 
 2) COMPONENTES EXTRAS (DOWNLOAD OPCIONAL)
-O instalador já inclui o PresentMon (FPS real). Na próxima tela você poderá escolher
-baixar agora, da internet:
+O instalador já inclui o PresentMon (FPS real). Na próxima tela você poderá escolher baixar agora, da internet:
 
   • LibreHardwareMonitor — temperatura e consumo (W) reais de CPU e GPU (Intel, NVIDIA e AMD)
   • Speedtest CLI (Ookla) — teste de velocidade por servidor
 
-Se preferir não baixar agora, tudo pode ser baixado depois em
-Configurações > Componentes extras, dentro do NMonitor.
+Se preferir não baixar agora, tudo pode ser baixado depois em Configurações > Componentes extras, dentro do NMonitor.
 
 3) COMPATIBILIDADE
-Windows 10/11 64 bits. GPUs NVIDIA, Intel e AMD (uso e VRAM via contadores do Windows).
+Windows 10/11 64 bits. GPUs NVIDIA, Intel e AMD.

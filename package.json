@@ -56,7 +56,7 @@
     },
     "nsis": {
       "oneClick": false,
-      "perMachine": false,
+      "perMachine": true,
       "allowToChangeInstallationDirectory": true,
       "language": "1046",
       "license": "build/informacoes.txt",
