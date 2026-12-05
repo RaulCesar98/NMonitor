@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.log
+
+# ferramentas baixadas: só o PresentMon entra no instalador
+tools/*
+!tools/PresentMon-*.exe

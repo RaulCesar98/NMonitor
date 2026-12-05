@@ -1,0 +1,73 @@
+{
+  "name": "nmonitor",
+  "productName": "NMonitor",
+  "version": "0.1.0",
+  "description": "Monitor de sistema com overlay de FPS, rede por conexão e MTR",
+  "author": "NMonitor",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8",
+    "rcedit": "^5.0.2"
+  },
+  "dependencies": {
+    "systeminformation": "^5.23.0"
+  },
+  "build": {
+    "appId": "com.nmonitor.app",
+    "productName": "NMonitor",
+    "asar": false,
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "tools",
+        "to": "tools",
+        "filter": [
+          "PresentMon-*.exe"
+        ]
+      },
+      {
+        "from": "build/extras.ps1",
+        "to": "extras.ps1"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "language": "1046",
+      "license": "build/informacoes.txt",
+      "include": "build/installer.nsh",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "NMonitor",
+      "artifactName": "NMonitor-Setup-${version}.exe",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
+    },
+    "afterPack": "build/afterPack.js"
+  }
+}

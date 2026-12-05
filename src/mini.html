@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+:root{--side:#16181d;--tx:#e8eaf0;--dim:#8c93a3;--bd:#2a2d36;--track:#2a2d36}[data-theme=light]{--side:#ffffff;--tx:#1b1e25;--dim:#666d7d;--bd:#d9dce4;--track:#dfe2ea}
+html,body{margin:0;height:100%;background:var(--side);color:var(--tx);font:13px "Segoe UI",sans-serif;overflow:hidden;border:1px solid var(--bd);box-sizing:border-box;border-radius:12px}
+.bar{-webkit-app-region:drag;display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:var(--dim);font-size:12px}
+.bar button{-webkit-app-region:no-drag;background:none;border:0;color:var(--dim);cursor:pointer;font-size:14px}
+.rings{display:flex;justify-content:space-around;padding:4px 8px}
+.r{text-align:center}.r svg{width:64px;height:64px}.r .v{margin-top:-42px;margin-bottom:24px;font-weight:600;font-size:14px}.r small{color:var(--dim)}
+.row{display:flex;justify-content:space-between;padding:3px 14px;color:var(--tx)}.row b{color:var(--tx)}
+</style></head><body>
+<div class="bar"><span>NMonitor</span><span><button id="open" title="Abrir">⤢</button><button id="x" title="Fechar">✕</button></span></div>
+<div class="rings" id="rings"></div><div id="rows"></div>
+<script>
+const applyT=()=>{const m=localStorage.getItem('theme')||'dark';document.documentElement.dataset.theme=m==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):m;};applyT();addEventListener('storage',applyT);setInterval(applyT,2000);
+const ring=(l,v,c)=>{const C=2*Math.PI*26,o=C*(1-(v||0)/100);return `<div class="r"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--track)" stroke-width="6"/><circle cx="32" cy="32" r="26" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${o}" transform="rotate(-90 32 32)"/></svg><div class="v">${v==null?'—':v+'%'}</div><small>${l}</small></div>`;};
+api.on('stats',s=>{
+ document.getElementById('rings').innerHTML=ring('CPU',s.cpu,'#4cc9f0')+ring('GPU',s.gpu,'#ffa51f')+ring('RAM',s.ram,'#d0d3da');
+ document.getElementById('rows').innerHTML=`<div class="row"><span>Consumo (est.)</span><b>~${s.energy.watts} W</b></div>`+(s.vram?`<div class="row"><span>VRAM</span><b>${(s.vram.used/1024).toFixed(1)} / ${(s.vram.total/1024).toFixed(1)} GB</b></div>`:'')+(s.fps!=null?`<div class="row"><span>FPS</span><b>${s.fps}</b></div>`:'');
+});
+document.getElementById('x').onclick=()=>api.miniClose();
+document.getElementById('open').onclick=()=>api.miniOpenMain();
+</script></body></html>

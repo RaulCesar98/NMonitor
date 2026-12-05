@@ -1,0 +1,31 @@
+const { contextBridge, ipcRenderer } = require('electron');
+const on = (ch, cb) => ipcRenderer.on(ch, (_, d) => cb(d));
+contextBridge.exposeInMainWorld('api', {
+  on,
+  getState: () => ipcRenderer.invoke('state:get'),
+  toggleOverlay: v => ipcRenderer.invoke('overlay:toggle', v),
+  setOverlay: p => ipcRenderer.invoke('overlay:set', p),
+  setEnergy: p => ipcRenderer.invoke('energy:set', p),
+  miniClose: () => ipcRenderer.send('mini:close'),
+  miniOpenMain: () => ipcRenderer.send('mini:open'),
+  overlayInteractive: v => ipcRenderer.send('overlay:interactive', v),
+  overlayOff: () => ipcRenderer.send('overlay:off'),
+  setTheme: t => ipcRenderer.send('theme:set', t),
+  moveOverlay: v => ipcRenderer.invoke('overlay:move', v),
+  setTray: v => ipcRenderer.invoke('tray:set', v),
+  mtrStart: (h, o) => ipcRenderer.send('mtr:start', h, o),
+  mtrOpenLogs: () => ipcRenderer.send('mtr:openlogs'),
+  mtrStop: () => ipcRenderer.send('mtr:stop'),
+  speedStart: id => ipcRenderer.send('speed:start', id),
+  speedServers: () => ipcRenderer.invoke('speed:servers'),
+  speedStop: () => ipcRenderer.send('speed:stop'),
+  detectHardware: () => ipcRenderer.invoke('energy:detect'),
+  relaunchAdmin: () => ipcRenderer.invoke('app:relaunchAdmin'),
+  getPrefs: () => ipcRenderer.invoke('prefs:get'),
+  setAutoLhm: v => ipcRenderer.invoke('prefs:autoLhm', v),
+  extrasStatus: () => ipcRenderer.invoke('extras:status'),
+  extrasInstall: id => ipcRenderer.invoke('extras:install', id),
+  extrasLaunchLhm: () => ipcRenderer.invoke('extras:launchLhm'),
+  extrasOpenFolder: () => ipcRenderer.send('extras:openfolder'),
+  netInfo: () => ipcRenderer.invoke('net:info')
+});

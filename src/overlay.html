@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-family:"Segoe UI",sans-serif;color:#fff}
+body{display:flex}
+#box{position:relative;display:inline-block;padding:8px 12px;border-radius:8px;background:rgba(10,12,18,.55);text-shadow:0 0 3px #000}
+.fps{font-size:34px;font-weight:700;line-height:1}.fps small{font-size:13px;font-weight:400;opacity:.8;margin-left:4px}
+.row{font-size:14px;display:flex;justify-content:space-between;gap:18px;margin-top:3px}.row b{font-variant-numeric:tabular-nums}
+.g{color:#5eead4}.y{color:#fcd34d}.r{color:#f87171}.dim{opacity:.6;font-size:12px}
+/* modo linha */
+#box.line{display:flex;align-items:center;gap:14px;white-space:nowrap;padding:6px 12px}
+#box.line .fps{font-size:20px}#box.line .fps small{font-size:11px}
+#box.line .row{margin:0;font-size:14px;gap:6px;display:flex}
+#box.line .row span{opacity:.7}
+#box.line.v{flex-direction:column;align-items:stretch;gap:5px}#box.line.v .row{justify-content:space-between;gap:14px}
+#box.moving{outline:2px dashed #ff7a1a;outline-offset:2px;-webkit-app-region:drag;cursor:move;background:rgba(10,12,18,.75)}.mv{margin-top:6px;font-size:11px;color:#ff9d3d;white-space:nowrap}
+</style></head><body>
+<div id="box"></div>
+<script>
+const box=document.getElementById('box');
+const col=v=>v>=85?'r':v>=60?'y':'g';
+let last={};
+const GB=1073741824;
+function metric(label,k,d){
+  const mode=(d.modes||{})[k]||'pct';
+  let pct,main={},cls;
+  if(k==='cpu'){pct=d.cpu;main={pct:pct+'%',ghz:(d.cpuMhz/1000).toFixed(1)+' GHz',w:'~'+d.cpuW+' W',temp:d.cpuTemp!=null?d.cpuTemp+'°C':'n/d'};main.both=main.pct+' · '+main.ghz;}
+  else if(k==='gpu'){pct=d.gpu;const t=d.gpuTemp!=null?d.gpuTemp+'°C':'~'+d.gpuW+' W';main={pct:pct+'%',w:'~'+d.gpuW+' W',temp:d.gpuTemp!=null?d.gpuTemp+'°C':'n/d'};main.both=main.pct+' · '+t;}
+  else if(k==='ram'){pct=d.ram;const u=(d.ramUsed/GB).toFixed(1);main={pct:pct+'%',gb:u+' GB',gbt:u+' / '+(d.ramTotal/GB).toFixed(0)+' GB'};main.both=main.pct+' · '+main.gb;}
+  else {pct=Math.round(100*d.vram.used/d.vram.total);const u=(d.vram.used/1024).toFixed(1);main={pct:pct+'%',gb:u+' GB',gbt:u+' / '+(d.vram.total/1024).toFixed(0)+' GB'};main.both=main.pct+' · '+main.gb;}
+  return '<div class="row"><span>'+label+'</span><b class="'+col(pct)+'">'+(main[mode]||main.pct)+'</b></div>';
+}
+function spd(b,mode){
+  if(mode==='mbs'){const v=b/1048576;return v>=1?v.toFixed(1)+' MB/s':Math.round(b/1024)+' KB/s';}
+  const v=b*8/1e6;return v>=1?v.toFixed(1)+' Mb/s':Math.round(b*8/1e3)+' kb/s';
+}
+function render(d){
+  last=d;const s=d.show;let h='';
+  if(s.fps){h+=d.fps!=null?`<div class="fps ${d.fps<30?'r':d.fps<60?'y':'g'}">${d.fps}<small>FPS</small></div>`
+    :`<div class="dim">FPS —</div>`;}
+  if(s.frametime&&d.frameMs!=null)h+=`<div class="row"><span>Frame</span><b>${d.frameMs} ms</b></div>`;
+  if(s.cpu)h+=metric('CPU','cpu',d);
+  if(s.gpu&&d.gpu!=null)h+=metric('GPU','gpu',d);
+  if(s.power&&d.watts!=null)h+=`<div class="row"><span>Consumo</span><b>~${d.watts} W</b></div>`;
+  if(s.net){const m=(d.modes||{}).net||'mbps';h+='<div class="row"><span>Rede</span><b>↓ '+spd(d.netDown||0,m)+' &nbsp;↑ '+spd(d.netUp||0,m)+'</b></div>';}
+  if(s.ram)h+=metric('RAM','ram',d);
+  if(s.vram&&d.vram)h+=metric('VRAM','vram',d);
+  box.className=d.layout==='line'?('line'+(d.edge==='left'||d.edge==='right'?' v':'')):'';
+  box.classList.toggle('moving',!!d.moving);
+  box.innerHTML=h+(d.moving?'<div class="mv">✥ Arraste · F9 para concluir</div>':'');
+  let jx='flex-start',ay='flex-start';
+  if(!d.custom){
+    if(d.layout==='line'){
+      if(d.edge==='top'||d.edge==='bottom'){jx='center';ay=d.edge==='bottom'?'flex-end':'flex-start';}
+      else{ay='center';jx=d.edge==='right'?'flex-end':'flex-start';}
+    }else{jx=d.corner.includes('r')?'flex-end':'flex-start';ay=d.corner.includes('b')?'flex-end':'flex-start';}
+  }
+  document.body.style.justifyContent=jx;document.body.style.alignItems=ay;
+  box.style.transformOrigin=(jx==='flex-end'?'right':jx==='center'?'center':'left')+' '+(ay==='flex-end'?'bottom':ay==='center'?'center':'top');
+  box.style.transform=`scale(${d.scale})`;
+  box.style.opacity=d.moving?1:(d.opacity??1);
+  box.style.background='rgba(10,12,18,'+(d.moving?Math.max(d.bg??.55,.7):(d.bg??.55))+')';
+}
+api.on('overlay:data',render);
+</script></body></html>
