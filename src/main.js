@@ -125,9 +125,17 @@ function startWinGpu() {
 function toggleMini() {
   if (mini && !mini.isDestroyed()) { mini.isVisible() ? mini.hide() : mini.show(); return; }
   const wa = screen.getPrimaryDisplay().workArea;
-  mini = new BrowserWindow({ width: 270, height: 170, x: wa.x + wa.width - 290, y: wa.y + wa.height - 190, frame: false, alwaysOnTop: true, skipTaskbar: true, resizable: false, backgroundColor: '#16181d', webPreferences: { preload: path.join(__dirname, 'preload.js') } });
+  mini = new BrowserWindow({ width: 270, height: 200, x: wa.x + wa.width - 290, y: wa.y + wa.height - 220, frame: false, alwaysOnTop: true, skipTaskbar: true, resizable: false, backgroundColor: '#1d2024', webPreferences: { preload: path.join(__dirname, 'preload.js') } });
   mini.loadFile(path.join(__dirname, 'mini.html'));
 }
+ipcMain.on('mini:resize', (_, h) => {
+  if (!mini || mini.isDestroyed() || !(h > 0)) return;
+  const b = mini.getBounds(), wa = screen.getDisplayMatching(b).workArea;
+  const H = Math.min(Math.ceil(h), wa.height - 20);
+  if (Math.abs(H - b.height) < 2) return;
+  const y = Math.min(b.y, wa.y + wa.height - H - 10); // mantém dentro da tela
+  mini.setBounds({ x: b.x, y: Math.max(wa.y, y), width: b.width, height: H });
+});
 ipcMain.on('mini:close', () => mini && mini.hide());
 ipcMain.on('mini:open', () => { mini && mini.hide(); showWin(); });
 let noticed = false;
@@ -401,12 +409,26 @@ function findPresentMon() {
   return null;
 }
 const IGNORE = new Set(['dwm.exe', 'explorer.exe', 'electron.exe', 'nmonitor.exe', 'searchhost.exe', 'shellexperiencehost.exe', 'startmenuexperiencehost.exe', 'applicationframehost.exe', 'textinputhost.exe']);
+// Janela em foco (PID), para medir o FPS só da aplicação em uso
+let fgProc = null, fgPid = 0;
+function startFg() {
+  if (fgProc) return;
+  fgProc = spawn('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(__dirname, 'fg.ps1')], { windowsHide: true });
+  let b = '';
+  fgProc.stdout.on('data', d => { b += d.toString(); const ls = b.split(/\r?\n/); b = ls.pop(); for (const l of ls) { const n = parseInt(l, 10); if (n >= 0) fgPid = n; } });
+  fgProc.on('close', () => { fgProc = null; });
+}
+function stopFg() { if (fgProc) { try { fgProc.kill(); } catch { } fgProc = null; } fgPid = 0; }
+app.on('will-quit', stopFg);
+
+let fpsSeen = []; // aplicações que estão apresentando quadros agora (para escolher no app)
 function startFps() {
   const exe = findPresentMon();
   if (!exe) { latest.fpsStatus = 'nopm'; return; }
-  const frames = new Map(); // app -> [{t, ms}]
-  let cols = null;
-  pm = spawn(exe, ['--output_stdout', '--no_console_stats', '--stop_existing_session', '--terminate_on_proc_exit'].filter(a => a !== '--terminate_on_proc_exit'), { windowsHide: true });
+  startFg();
+  const frames = new Map(); // pid -> { app, sc: Map(swapchain -> [{t, ms}]) }
+  let cols = null, lastGood = 0;
+  pm = spawn(exe, ['--output_stdout', '--no_console_stats', '--stop_existing_session'], { windowsHide: true });
   latest.fpsStatus = 'running';
   let buf = '';
   pm.stdout.on('data', d => {
@@ -414,27 +436,48 @@ function startFps() {
     const lines = buf.split(/\r?\n/); buf = lines.pop();
     for (const l of lines) {
       const f = l.split(',');
-      if (!cols) { if (f.includes('Application')) cols = { app: f.indexOf('Application'), ms: f.includes('MsBetweenPresents') ? f.indexOf('MsBetweenPresents') : f.indexOf('FrameTime') }; continue; }
+      if (!cols) {
+        if (f.includes('Application')) cols = { app: f.indexOf('Application'), pid: f.indexOf('ProcessID'), sc: f.indexOf('SwapChainAddress'), ms: f.includes('MsBetweenPresents') ? f.indexOf('MsBetweenPresents') : f.indexOf('FrameTime') };
+        continue;
+      }
       const appName = f[cols.app], ms = parseFloat(f[cols.ms]);
       if (!appName || !(ms > 0) || IGNORE.has(appName.toLowerCase())) continue;
-      const arr = frames.get(appName) || []; arr.push({ t: Date.now(), ms }); frames.set(appName, arr);
+      const pid = cols.pid >= 0 ? parseInt(f[cols.pid], 10) || 0 : 0;
+      let e = frames.get(pid); if (!e) frames.set(pid, e = { app: appName, sc: new Map() });
+      const k = cols.sc >= 0 ? f[cols.sc] : '';
+      const arr = e.sc.get(k) || []; arr.push({ t: Date.now(), ms }); e.sc.set(k, arr);
     }
   });
   pm.stderr.on('data', d => { if (/access|admin|privilege/i.test(d.toString())) latest.fpsStatus = 'admin'; });
   pm.on('close', () => { pm = null; if (latest.fpsStatus === 'running') latest.fpsStatus = 'stopped'; });
   const tick = setInterval(() => {
     if (!pm) return clearInterval(tick);
-    const now = Date.now(); let best = null;
-    for (const [a, arr] of frames) {
-      while (arr.length && now - arr[0].t > 1000) arr.shift();
-      if (!arr.length) { frames.delete(a); continue; }
-      if (!best || arr.length > best.arr.length) best = { a, arr };
+    const now = Date.now(), live = new Map(); // pid -> { app, arr } (swapchain com mais quadros)
+    for (const [pid, e] of frames) {
+      let best = null;
+      for (const [k, arr] of e.sc) {
+        while (arr.length && now - arr[0].t > 1000) arr.shift();
+        if (!arr.length) { e.sc.delete(k); continue; }
+        if (!best || arr.length > best.length) best = arr;
+      }
+      if (!best) { frames.delete(pid); continue; }
+      live.set(pid, { app: e.app, arr: best });
     }
-    if (best) { latest.fps = best.arr.length; latest.frameMs = +(best.arr.reduce((s, x) => s + x.ms, 0) / best.arr.length).toFixed(1); latest.fpsApp = best.a; }
+    fpsSeen = [...new Set([...live.values()].map(v => v.app))];
+    let pick = null;
+    const target = (prefs.fpsTarget || 'auto').toLowerCase();
+    if (target !== 'auto') {
+      for (const v of live.values()) if (v.app.toLowerCase() === target && (!pick || v.arr.length > pick.arr.length)) pick = v;
+    } else {
+      // automático: aplicação em foco; se ela não gera quadros (ex.: foco no NMonitor ou em outro monitor), mantém o último jogo/app que estava ativo
+      if (live.has(fgPid)) { pick = live.get(fgPid); lastGood = fgPid; }
+      else if (live.has(lastGood)) pick = live.get(lastGood);
+    }
+    if (pick) { latest.fps = pick.arr.length; latest.frameMs = +(pick.arr.reduce((s, x) => s + x.ms, 0) / pick.arr.length).toFixed(1); latest.fpsApp = pick.app; }
     else { latest.fps = null; latest.frameMs = null; latest.fpsApp = null; }
   }, 500);
 }
-function stopFps() { if (pm) { try { pm.kill(); } catch { } pm = null; } latest.fps = null; latest.frameMs = null; }
+function stopFps() { if (pm) { try { pm.kill(); } catch { } pm = null; } stopFg(); fpsSeen = []; latest.fps = null; latest.frameMs = null; latest.fpsApp = null; }
 
 // ---------- Overlay ----------
 function placeOverlay() {
@@ -517,7 +560,7 @@ const installExtra = id => new Promise(resolve => {
 });
 // ---------- LibreHardwareMonitor junto com o NMonitor ----------
 const prefsFile = () => path.join(app.getPath('userData'), 'prefs.json');
-const prefs = { autoLhm: true };
+const prefs = { autoLhm: true, autoStart: false, fpsTarget: 'auto' };
 try { Object.assign(prefs, JSON.parse(fs.readFileSync(prefsFile(), 'utf8'))); } catch { }
 const savePrefs = () => { try { fs.writeFileSync(prefsFile(), JSON.stringify(prefs)); } catch { } };
 let lhmChild = null, lhmAuto = 'off'; // off | running | external | needadmin | notinstalled
@@ -544,6 +587,42 @@ app.whenReady().then(() => setTimeout(autoStartLhm, 1500));
 app.on('will-quit', stopLhm);
 ipcMain.handle('prefs:autoLhm', async (_, v) => { prefs.autoLhm = !!v; savePrefs(); if (prefs.autoLhm) await autoStartLhm(); else { stopLhm(); lhmAuto = 'off'; } return { autoLhm: prefs.autoLhm, lhmAuto }; });
 ipcMain.handle('prefs:get', () => ({ autoLhm: prefs.autoLhm, lhmAuto }));
+// ---------- Iniciar com o Windows ----------
+// O NMonitor exige administrador; uma entrada comum de inicialização não consegue elevar sozinha.
+// Por isso usa-se uma tarefa agendada "ao entrar" com privilégios mais altos (sem aviso do UAC).
+const TASK = 'NMonitor';
+const psq = s => "'" + String(s).replace(/'/g, "''") + "'";
+async function setAutoStart(on) {
+  let ps;
+  if (on) {
+    const exe = process.execPath, argStr = (app.isPackaged ? '' : '"' + app.getAppPath() + '" ') + '--hidden';
+    ps = `$ErrorActionPreference='Stop';$u=[Security.Principal.WindowsIdentity]::GetCurrent().Name;` +
+      `$a=New-ScheduledTaskAction -Execute ${psq(exe)} -Argument ${psq(argStr)} -WorkingDirectory ${psq(path.dirname(exe))};` +
+      `$t=New-ScheduledTaskTrigger -AtLogOn -User $u;$t.Delay='PT15S';` +
+      `$p=New-ScheduledTaskPrincipal -UserId $u -LogonType Interactive -RunLevel Highest;` +
+      `$s=New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -StartWhenAvailable;` +
+      `Register-ScheduledTask -TaskName ${psq(TASK)} -Action $a -Trigger $t -Principal $p -Settings $s -Force|Out-Null`;
+  } else ps = `Unregister-ScheduledTask -TaskName ${psq(TASK)} -Confirm:$false -ErrorAction SilentlyContinue`;
+  const r = await runP('powershell', ['-NoProfile', '-NonInteractive', '-Command', ps]);
+  if (r.err && on) return { ok: false, error: (r.eo || r.out || r.err.message).trim().split('\n')[0].slice(0, 160) };
+  return { ok: true };
+}
+async function autoStartEnabled() {
+  const r = await runP('schtasks', ['/query', '/tn', TASK]);
+  return !r.err;
+}
+ipcMain.handle('autostart:get', async () => ({ on: await autoStartEnabled() }));
+ipcMain.handle('autostart:set', async (_, v) => {
+  const r = await setAutoStart(!!v);
+  if (r.ok) { prefs.autoStart = !!v; savePrefs(); }
+  return { ...r, on: await autoStartEnabled() };
+});
+// mantém o caminho da tarefa atualizado (após atualizar/mover o app)
+app.whenReady().then(() => { if (prefs.autoStart) setAutoStart(true); });
+
+// ---------- Aplicação do FPS ----------
+ipcMain.handle('fps:apps', () => ({ target: prefs.fpsTarget || 'auto', seen: fpsSeen, current: latest.fpsApp }));
+ipcMain.handle('fps:setTarget', (_, t) => { prefs.fpsTarget = String(t || 'auto').slice(0, 120); savePrefs(); return { target: prefs.fpsTarget }; });
 ipcMain.handle('extras:launchLhm', () => new Promise(resolve => {
   const exe = findTool(path.join('LibreHardwareMonitor', 'LibreHardwareMonitor.exe'));
   if (!exe) return resolve({ ok: false });
@@ -680,7 +759,7 @@ ipcMain.on('mtr:stop', stopMtr);
 app.whenReady().then(() => {
   win = new BrowserWindow({
     width: 1180, height: 780, titleBarStyle: 'hidden', titleBarOverlay: { color: '#1a1b1e', symbolColor: '#e8eaf0', height: 40 },
-     minWidth: 900, minHeight: 600, backgroundColor: '#1a1b1e', title: 'NMonitor', icon: APP_ICON, autoHideMenuBar: true,
+     show: !process.argv.includes('--hidden'), minWidth: 900, minHeight: 600, backgroundColor: '#1a1b1e', title: 'NMonitor', icon: APP_ICON, autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js') }
   });
   win.loadFile(path.join(__dirname, 'index.html'));

@@ -1,9 +1,17 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><title>NMonitor</title>
 <style>
-:root{--bg:#1a1b1e;--side:#222327;--card:#2a2b30;--bd:#35373d;--tx:#f1f2f5;--dim:#9a9ea9;--ac:#ff7a1a;--ac2:#ff9d3d;--cpu:#ff7a1a;--gpu:#ffc233;--ram:#9aa6c4;--ok:#3ddc84;--r:#ff5a5f;--y:#ffd166;
---track:#3a3c43;--in:#1e1f23;--in2:#232428;--hl:#34363d;--row:#2f3136;--ctxbg:#2f3136;--tx2:#d6d9e0;--warnbg:#3a2f12;--warnbd:#6b5416;--warntx:#fde68a;--shadow:0 4px 18px rgba(0,0,0,.25);--glow:0 6px 16px rgba(255,122,26,.35)}
-[data-theme=light]{--bg:#f1f2f6;--side:#ffffff;--card:#ffffff;--bd:#eceef3;--tx:#1f2430;--dim:#8a90a0;--cpu:#ff7a1a;--gpu:#f2a900;--ram:#7d8aab;--track:#eceef3;--in:#f5f6f9;--in2:#f5f6f9;--hl:#f0f1f5;--row:#f6f7fa;--ctxbg:#ffffff;--tx2:#3a3f4b;--warnbg:#fff3cd;--warnbd:#e6c35c;--warntx:#6b4e00;--shadow:0 4px 18px rgba(30,40,70,.07);--ok:#16a34a}
+/* Material Design 3 — tokens. Escuro: azul. Claro: laranja. */
+:root{--bg:#111318;--side:#191c20;--card:#1d2024;--bd:#2d3035;--tx:#e2e2e9;--tx2:#c4c6d0;--dim:#a9acb6;
+--ac:#aac7ff;--ac2:#aac7ff;--on-ac:#0a305f;--ac-c:#284777;--on-ac-c:#d6e3ff;
+--cpu:#aac7ff;--gpu:#7fdbb6;--ram:#ffb77c;--ok:#7fdbb6;--r:#ffb4ab;--y:#ffd166;
+--track:#33353a;--in:#282a2f;--in2:#282a2f;--hl:#33353a;--row:#23262b;--ctxbg:#282a2f;
+--warnbg:#3a2f12;--warnbd:#6b5416;--warntx:#fde68a;--shadow:none;--glow:none;--outline:#8e9099}
+[data-theme=light]{--bg:#fff8f4;--side:#fff1e8;--card:#faebe0;--bd:#e6d6c8;--tx:#201a15;--tx2:#51443a;--dim:#6b5d52;
+--ac:#8f4e00;--ac2:#8f4e00;--on-ac:#ffffff;--ac-c:#ffdcc1;--on-ac-c:#2e1500;
+--cpu:#b35f00;--gpu:#7a5c00;--ram:#2f5fa8;--ok:#2e7d32;--r:#ba1a1a;--y:#8a6a00;
+--track:#e6d4c6;--in:#f4e5d9;--in2:#f4e5d9;--hl:#eedfd3;--row:#f4e5d9;--ctxbg:#fff1e8;
+--warnbg:#fff3cd;--warnbd:#e6c35c;--warntx:#6b4e00;--shadow:none;--glow:none;--outline:#84746a}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--tx);font:13px "Segoe UI",sans-serif;display:flex;overflow:hidden;transition:background-color .35s,color .35s}
 body *{transition-property:background-color,border-color,color,box-shadow,transform,opacity;transition-duration:.25s;transition-timing-function:ease}
@@ -108,6 +116,73 @@ nav button.on span{color:#fff;filter:brightness(0) invert(1)}
 .rrow{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));align-content:space-evenly}.rr svg{width:72px;height:72px}.rr b{top:27px;font-size:15px}.rr small{font-size:11px}
 .vt .t b{white-space:nowrap}#pw-vt{grid-template-columns:repeat(2,minmax(0,1fr))}#ov-nvt{grid-template-columns:repeat(3,minmax(0,1fr))}#pw-vt .t b,#ov-nvt .t b{font-size:16px}#nd-vt,#nu-vt{grid-template-columns:repeat(3,minmax(0,1fr))}
 button.btn{display:inline-block;width:auto;flex:none;margin:0 0 0 6px;background:var(--ac);color:#fff;border:0;padding:6px 12px;border-radius:8px;font-size:12px;cursor:pointer}button.btn:hover{filter:brightness(1.1)}
+
+/* ===== Material Design 3 — componentes ===== */
+body{font-family:Roboto,"Segoe UI",sans-serif;font-size:14px}
+body *{transition-duration:.2s;transition-timing-function:cubic-bezier(.2,0,0,1)}
+nav{width:256px;padding:80px 12px 14px;box-shadow:none;border-radius:0 28px 28px 0}
+.logo{left:24px;top:16px;font-size:22px;font-weight:500;gap:12px}
+.logo i{width:40px;height:40px;border-radius:12px;background:var(--ac-c);color:var(--on-ac-c);box-shadow:none}
+nav button{height:56px;padding:0 16px;border-radius:28px;font-size:14px;font-weight:500;letter-spacing:.1px;color:var(--tx2);margin-bottom:2px}
+nav button span{font-size:18px;width:24px}
+nav button:hover{background:color-mix(in srgb,var(--tx) 8%,transparent);color:var(--tx);transform:none}
+nav button.on{background:var(--ac-c);color:var(--on-ac-c);box-shadow:none}
+nav button.on span{color:var(--on-ac-c);filter:none}
+#mini{background:var(--in);border-radius:20px;padding:14px 16px}
+#mini em{height:6px;border-radius:3px;background:var(--track)}
+#mini em i,.bar i{border-radius:3px}
+header{height:72px;padding:0 150px 0 28px}
+header h2{font-size:28px;font-weight:400;letter-spacing:0}
+header h2 i{display:none}
+.icbtn{width:40px;height:40px;border-radius:50%;border:0;background:var(--in);color:var(--tx2);box-shadow:none}
+.icbtn:hover{transform:none;color:var(--tx);background:var(--hl)}
+.chip{height:32px;display:inline-flex;align-items:center;border-radius:8px;background:none;border:1px solid var(--outline);color:var(--tx2);font-size:13px;padding:0 12px}
+main{padding:4px 28px 28px}
+.card{background:var(--card);border:0;border-radius:24px;padding:20px 22px;box-shadow:none}
+.card:hover{transform:none}
+.ct h3{border-left:0;padding-left:0;font-size:18px;font-weight:500;line-height:1.2}
+.ct h3 small{font-size:12px;margin-top:2px;color:var(--tx2)}
+.kpi{padding:20px 0 0}.kh{padding:0 22px;gap:14px}
+.ic{width:48px;height:48px;border-radius:16px;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c);box-shadow:none;font-size:20px}
+.kv1{font-size:32px;font-weight:400}.kl{font-size:13px;color:var(--tx2)}
+.chip:empty{display:none}#pw-bars .bar{height:auto;overflow:visible;background:none;border-radius:0}
+.kh .chip{height:28px;border-radius:14px;background:var(--hl);border:0;color:var(--tx2);font-weight:500;font-size:12px}
+.kf{padding:8px 22px 18px;color:var(--tx2)}
+.tabs,.seg{display:flex;border:1px solid var(--outline);border-radius:20px;overflow:hidden;background:none;padding:0;gap:0;height:36px}
+.tabs button,.seg button{white-space:nowrap;flex:1;display:flex;align-items:center;justify-content:center;padding:0 16px;border:0;border-left:1px solid var(--outline);border-radius:0;background:none;color:var(--tx2);font-size:13px;font-weight:500}
+.tabs button:first-child,.seg button:first-child{border-left:0}
+.tabs button.on,.seg button.on{background:var(--ac-c);color:var(--on-ac-c);box-shadow:none}
+.tabs button.on:before,.seg button.on:before{content:"✓";margin-right:6px}
+.leg{color:var(--tx2)}.leg span:before{border-radius:50%;width:10px;height:10px}
+.rg{stroke-linecap:round}
+.cb i{background:var(--ac);border-radius:8px 8px 4px 4px}.cb.vh i{background:var(--r)}
+.tile,.vt .t{background:var(--in);border-radius:16px}
+.bar em,.bar{background:var(--track)}.bar em i{background:var(--ac);border-radius:4px}
+button.b,button.btn{height:40px;padding:0 24px;border-radius:20px;background:var(--ac);color:var(--on-ac);box-shadow:none;font-weight:500;font-size:14px;letter-spacing:.1px}
+button.b:hover,button.btn:hover{transform:none;filter:none;box-shadow:0 1px 3px rgba(0,0,0,.3),0 0 0 100px color-mix(in srgb,var(--on-ac) 8%,transparent) inset}
+button.btn{height:34px;padding:0 16px;font-size:13px}
+button.b.s{background:var(--ac-c);color:var(--on-ac-c)}
+input[type=text],input[type=number],select{background:var(--in);border:0;border-bottom:2px solid var(--outline);border-radius:8px 8px 0 0;padding:10px 12px;color:var(--tx)}
+input:focus,select:focus{outline:0;border-bottom-color:var(--ac)}
+input[type=checkbox],input[type=range]{accent-color:var(--ac)}
+th{font-size:12px;font-weight:500;color:var(--tx2);padding:12px 10px}
+td{border-bottom:1px solid var(--bd)}
+tbody tr:hover td{background:color-mix(in srgb,var(--tx) 6%,transparent)}
+tr.cat td{background:var(--in)}
+.pill{height:24px;display:inline-flex;align-items:center;border-radius:12px;background:var(--ac-c);color:var(--on-ac-c);font-weight:500}
+.pill.on{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok)}
+.sw{width:52px;height:32px}.sw i{border-radius:16px;background:var(--in);border:2px solid var(--outline)}
+.sw i:after{left:6px;top:6px;width:16px;height:16px;background:var(--outline);box-shadow:none}
+.sw input:checked+i{background:var(--ac);border-color:var(--ac)}
+.sw input:checked+i:after{left:4px;top:4px;width:24px;height:24px;background:var(--on-ac);transform:translateX(20px)}
+.warn{border-radius:16px}
+.corners{border-radius:16px}.corners button.on{box-shadow:none}
+.cbtn{border-radius:50%}
+#cmenu,#ctx,#tip{border-radius:12px;border:0;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+#tip{border:1px solid var(--outline)}
+.eb .ebar{background:var(--track)}.eb.has .ebar{background:var(--ac)}.eb.today .ebar{box-shadow:none}
+.mbanner.run{border:1px solid var(--ac)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ac) 60%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
 </style></head><body>
 <nav>
 <div class="logo"><i>N</i>NMonitor</div>
@@ -177,6 +252,7 @@ button.btn{display:inline-block;width:auto;flex:none;margin:0 0 0 6px;background
 <div class="card" style="margin-top:14px"><div class="ct"><h3>Como interpretar</h3></div><ul class="tips"><li><b>Perda no 1º salto</b> (seu roteador): geralmente é problema físico ou local — cabo, Wi-Fi ou o próprio roteador — e não da internet.</li><li><b>Um salto do meio sem resposta (???) ou com perda, mas os seguintes normais:</b> o roteador não aceita ou limita ping (firewall). Não é problema real.</li><li><b>Perda que começa em um salto e continua até o destino:</b> problema real nesse trecho — fale com o provedor citando o IP do salto.</li><li><b>Destino não responde (100% de perda só no último salto):</b> pode ser firewall do destino bloqueando ping.</li><li><b>Latência que sobe num salto e continua alta até o fim:</b> congestionamento ou rota longa a partir dali.</li><li><b>Espera por salto:</b> tempo máximo que cada salto tem para responder. Valores menores (100 ms) deixam a rodada mais rápida, mas marcam como perda saltos lentos; 1000 ms é o mais tolerante.</li></ul></div></section>
 
 <section id="ovl" class="page"><div class="sub">Sobreposição em jogos, como o Afterburner.</div><div id="pmwarn"></div>
+<div class="card" style="margin-bottom:16px"><div class="row" style="margin:0;justify-content:space-between;gap:12px"><div><b>Aplicação medida</b><div class="dim">Automático mede o programa em foco (ex.: o jogo aberto). Ou fixe uma aplicação.</div><div id="fpscur" class="dim"></div></div><select id="fpstarget"></select></div></div>
 <div class="ovgrid">
  <div class="col">
   <div class="card"><div class="ct"><h3>Overlay<small>Atalho global: F10</small></h3><span class="pill" id="ostat"></span></div>
@@ -214,6 +290,8 @@ button.btn{display:inline-block;width:auto;flex:none;margin:0 0 0 6px;background
 <div class="dim" style="margin:8px 0 12px">Baixados dos sites oficiais e guardados em <code id="exdir">–</code>. Para os dados mais completos, abra o NMonitor como administrador.</div>
 <div id="exlist"></div>
 <div class="row" style="margin:12px 0 0"><button id="exfolder" class="btn">Abrir pasta</button></div></div>
+<div class="card" style="margin-bottom:16px"><label><input type="checkbox" id="cauto"> Iniciar o NMonitor junto com o Windows</label><div id="cautost" class="dim" style="margin:4px 0 0 22px"></div>
+<div class="dim" style="margin-top:8px">Abre minimizado na bandeja ao entrar no Windows, já como administrador e sem pedir confirmação a cada inicialização (usa uma tarefa agendada).</div></div>
 <div class="card"><label><input type="checkbox" id="ctray"> Minimizar e fechar para a bandeja do sistema</label>
 <div class="dim" style="margin-top:8px">Com isto ativo, minimizar ou fechar mantém o NMonitor em segundo plano. Clique no ícone da bandeja para o mini monitor; duplo clique abre o app; botão direito → Sair encerra.</div></div></section>
 </main></div>
@@ -513,6 +591,16 @@ loadExtras();
 document.querySelectorAll('[data-p=cfg]').forEach(b=>b.addEventListener('click',loadExtras));
 
 $('otg').onclick=async()=>renderState(await api.toggleOverlay());
+async function loadFpsApps(){const r=await api.fpsApps();const seen=new Set(r.seen);if(r.target!=='auto')seen.add(r.target);
+ $('fpstarget').innerHTML='<option value="auto">Automático (janela em foco)</option>'+[...seen].map(a=>'<option value="'+esc(a)+'">'+esc(a)+'</option>').join('');
+ $('fpstarget').value=r.target.toLowerCase()==='auto'?'auto':[...seen].find(a=>a.toLowerCase()===r.target.toLowerCase())||'auto';
+ $('fpscur').textContent=r.current?'Medindo agora: '+r.current:'Nenhuma aplicação gerando quadros no momento.';}
+$('fpstarget').onchange=async e=>{await api.setFpsTarget(e.target.value);loadFpsApps();};
+$('fpstarget').onfocus=loadFpsApps;
+loadFpsApps();setInterval(()=>{if(document.activeElement!==$('fpstarget')&&$('ovl').classList.contains('on'))loadFpsApps();},2000);
+async function loadAuto(){const r=await api.getAutoStart();$('cauto').checked=r.on;}
+$('cauto').onchange=async e=>{e.target.disabled=true;const r=await api.setAutoStart(e.target.checked);e.target.disabled=false;e.target.checked=r.on;$('cautost').textContent=r.ok?'':'Não foi possível configurar: '+(r.error||'erro desconhecido');};
+loadAuto();document.querySelectorAll('[data-p=cfg]').forEach(b=>b.addEventListener('click',loadAuto));
 // tema
 const mq=matchMedia('(prefers-color-scheme: dark)');
 function applyTheme(m){localStorage.setItem('theme',m);$('theme').value=m;const t=m==='system'?(mq.matches?'dark':'light'):m;document.documentElement.dataset.theme=t;$('themebtn').textContent=t==='dark'?'☾':'☀';api.setTheme(t);}

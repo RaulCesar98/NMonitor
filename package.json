@@ -1,7 +1,7 @@
 {
   "name": "nmonitor",
   "productName": "NMonitor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Monitor de sistema com overlay de FPS, rede por conexão e MTR",
   "author": "NMonitor",
   "main": "src/main.js",
@@ -65,6 +65,9 @@
       "createStartMenuShortcut": true,
       "shortcutName": "NMonitor",
       "artifactName": "NMonitor-Setup-${version}.exe",
+      "installerSidebar": "build/installerSidebar.bmp",
+      "uninstallerSidebar": "build/installerSidebar.bmp",
+      "installerHeader": "build/installerHeader.bmp",
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico"
     },

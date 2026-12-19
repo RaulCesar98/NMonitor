@@ -75,4 +75,6 @@
 
 !macro customUnInstall
   Delete "$SMPROGRAMS\NMonitor (Administrador).lnk"
+  ; remove a tarefa de iniciar com o Windows
+  nsExec::Exec `schtasks /delete /tn "NMonitor" /f`
 !macroend

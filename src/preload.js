@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('api', {
   setOverlay: p => ipcRenderer.invoke('overlay:set', p),
   setEnergy: p => ipcRenderer.invoke('energy:set', p),
   miniClose: () => ipcRenderer.send('mini:close'),
+  miniResize: (h) => ipcRenderer.send('mini:resize', h),
   miniOpenMain: () => ipcRenderer.send('mini:open'),
   overlayInteractive: v => ipcRenderer.send('overlay:interactive', v),
   overlayOff: () => ipcRenderer.send('overlay:off'),
@@ -27,5 +28,9 @@ contextBridge.exposeInMainWorld('api', {
   extrasInstall: id => ipcRenderer.invoke('extras:install', id),
   extrasLaunchLhm: () => ipcRenderer.invoke('extras:launchLhm'),
   extrasOpenFolder: () => ipcRenderer.send('extras:openfolder'),
+  getAutoStart: () => ipcRenderer.invoke('autostart:get'),
+  setAutoStart: v => ipcRenderer.invoke('autostart:set', v),
+  fpsApps: () => ipcRenderer.invoke('fps:apps'),
+  setFpsTarget: t => ipcRenderer.invoke('fps:setTarget', t),
   netInfo: () => ipcRenderer.invoke('net:info')
 });
